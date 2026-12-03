@@ -27,7 +27,7 @@ COPY scripts/third-party.mjs ./scripts/third-party.mjs
 RUN cd docs-site && npm run build && npm run check:links && node ../scripts/third-party.mjs dist/third-party-notices.txt .
 
 # nginx's own image: it is rebuilt when nginx is fixed, the unprivileged variant weeks later. What that one changes is here.
-FROM nginx:1.30-alpine
+FROM nginx:1.31-alpine
 RUN apk upgrade --no-cache && apk add --no-cache gettext && mkdir -p /etc/nginx/templates && rm -f /etc/nginx/conf.d/default.conf \
   && sed -i -e '/^user /d' -e 's#^pid .*#pid /tmp/nginx.pid;#' -e 's#/etc/nginx/conf.d/\*.conf#/tmp/conf.d/*.conf#' \
     -e 's#^http {#http {\n    client_body_temp_path /tmp/client_temp;\n    proxy_temp_path /tmp/proxy_temp;\n    fastcgi_temp_path /tmp/fastcgi_temp;\n    uwsgi_temp_path /tmp/uwsgi_temp;\n    scgi_temp_path /tmp/scgi_temp;#' /etc/nginx/nginx.conf \
